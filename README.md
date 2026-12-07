@@ -152,14 +152,19 @@ LMの32文字は8バイトずつ、16文字のハッシュ2つに分かれます
 
 Argon2とyescryptは接頭辞だけの検出で、残りの構文やパラメーターを検証しません。
 ほかの接頭辞付き形式も指定の正規表現による形式確認であり、反復数の範囲やBase64のデコード結果までは検証しません。
+
+md5crypt・Apache apr1・sha256crypt・sha512cryptのsaltは、ASCIIの英数字と`.`・`/`・`_`を判定対象にしています。ハッシュ部分には`_`を認めず、長さも表の値に限定しています。空のsaltや、それ以外の記号を含むsaltは対象外です。これは本ツールの対応範囲であり、各実装で利用可能なsaltをすべて検証するものではありません。`_`を含むsaltは、[OpenSSLのpasswdコマンド](https://docs.openssl.org/1.1.1/man1/passwd/)で生成した4方式のベクターで確認しています。
+
 `$BLAKE2$`＋64文字の形式は、このツールの接頭辞判定には含めていません。BLAKE2s-256は16進64文字の候補として表示します。
 同じ形式を使う別のアルゴリズムや、一覧にない形式もあります。確実に知るには生成元の仕様を確認する必要があります。
 
 ## 🧪 テスト用ハッシュについて
 
-画面の10件のサンプルとテストの既知ベクターは、[hashcat公式の例ハッシュ一覧](https://hashcat.net/wiki/doku.php?id=example_hashes)に基づきます。平文はすべて`hashcat`です。
+画面の10件のサンプルと`test/identify.test.js`の既知ベクターは、[hashcat公式の例ハッシュ一覧](https://hashcat.net/wiki/doku.php?id=example_hashes)に基づきます。これらの平文はすべて`hashcat`です。
 MySQL 4.1+のサンプルは公式例に`*`を付けて大文字表記にし、CRC32のベクターは公式例のsalt欄を除いた先頭8文字を使います。
 MD5・SHA-1・SHA-2系列・SHA-3系列・RIPEMD-160の11種類は、テストでNode.js標準の`node:crypto`でも計算して照合します。ブラウザー側にはハッシュ計算機能を追加していません。
+
+`test/crypt-salt.test.js`には、公開の試験用文字列`HashDetector-Test-2026`からOpenSSL 1.1.1fで生成した10件を収録しています。`_`を含むsaltの最短・最長の長さと、SHA系列の`rounds`指定を確認するための固定値です。テスト実行時にOpenSSLは必要ありません。
 
 ## 🧪 テスト
 
