@@ -49,10 +49,12 @@
 
   const PATTERNS_PREFIX = [
     { name: 'MySQL 4.1+', regex: /^\*[0-9a-f]{40}$/i, hashcat: 300, note: 'note.mysql41' },
-    { name: 'md5crypt', regex: /^\$1\$[./0-9A-Za-z]{1,8}\$[./0-9A-Za-z]{22}$/, hashcat: 500, note: 'note.md5crypt' },
-    { name: 'Apache apr1', regex: /^\$apr1\$[./0-9A-Za-z]{1,8}\$[./0-9A-Za-z]{22}$/, hashcat: 1600, note: 'note.apr1' },
-    { name: 'sha256crypt', regex: /^\$5\$(rounds=\d+\$)?[./0-9A-Za-z]{1,16}\$[./0-9A-Za-z]{43}$/, hashcat: 7400, note: 'note.sha256crypt' },
-    { name: 'sha512crypt', regex: /^\$6\$(rounds=\d+\$)?[./0-9A-Za-z]{1,16}\$[./0-9A-Za-z]{86}$/, hashcat: 1800, note: 'note.sha512crypt' },
+    // These four crypt formats accept '_' in salts, but not in encoded digests.
+    // This matcher covers a documented salt subset, not every implementation.
+    { name: 'md5crypt', regex: /^\$1\$[./0-9A-Za-z_]{1,8}\$[./0-9A-Za-z]{22}$/, hashcat: 500, note: 'note.md5crypt' },
+    { name: 'Apache apr1', regex: /^\$apr1\$[./0-9A-Za-z_]{1,8}\$[./0-9A-Za-z]{22}$/, hashcat: 1600, note: 'note.apr1' },
+    { name: 'sha256crypt', regex: /^\$5\$(rounds=\d+\$)?[./0-9A-Za-z_]{1,16}\$[./0-9A-Za-z]{43}$/, hashcat: 7400, note: 'note.sha256crypt' },
+    { name: 'sha512crypt', regex: /^\$6\$(rounds=\d+\$)?[./0-9A-Za-z_]{1,16}\$[./0-9A-Za-z]{86}$/, hashcat: 1800, note: 'note.sha512crypt' },
     { name: 'bcrypt', regex: /^\$2[abxy]?\$\d{2}\$[./A-Za-z0-9]{53}$/, hashcat: 3200, note: 'note.bcrypt' },
     { name: 'phpass', regex: /^\$[PH]\$[./0-9A-Za-z]{31}$/, hashcat: 400, note: 'note.phpass' },
     { name: 'Django PBKDF2-SHA256', regex: /^pbkdf2_sha256\$\d+\$[^$]+\$[A-Za-z0-9+/]+=*$/, hashcat: 10000, note: 'note.djangoPbkdf2' },

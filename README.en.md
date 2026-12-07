@@ -110,14 +110,19 @@ A 32-character LM hash is really two 16-character halves of 8 bytes each. hashca
 
 Argon2 and yescrypt are detected from the prefix alone; the rest of the syntax and the parameters are not validated.
 The other prefixed formats are matched by a regular expression, which does not check iteration ranges or decode the Base64 payload.
+
+For md5crypt, Apache apr1, sha256crypt and sha512crypt, the detector accepts salts containing ASCII letters, digits, `.`, `/` and `_`. The digest cannot contain `_` and must have the length listed in the table. Empty salts and salts containing other symbols are outside this tool's supported subset; it does not validate every salt accepted by every implementation. Salts containing `_` are covered by vectors generated for all four formats using the [OpenSSL passwd command](https://docs.openssl.org/1.1.1/man1/passwd/).
+
 The `$BLAKE2$` + 64-character form is not part of the prefix table. BLAKE2s-256 appears as a candidate for 64 hex characters.
 Other algorithms share these formats, and formats outside the table exist. To be certain, consult the specification of whatever produced the hash.
 
 ## 🧪 About the sample hashes
 
-The ten samples on screen and the known vectors in the tests come from the [official hashcat example-hash list](https://hashcat.net/wiki/doku.php?id=example_hashes). The plaintext is always `hashcat`.
+The ten samples on screen and the known vectors in `test/identify.test.js` come from the [official hashcat example-hash list](https://hashcat.net/wiki/doku.php?id=example_hashes). Their plaintext is always `hashcat`.
 The MySQL 4.1+ sample is the official example with a `*` prepended and written in upper case; the CRC32 vector is the first 8 characters of the official example, with the salt field removed.
 Eleven of them - MD5, SHA-1, the SHA-2 family, the SHA-3 family and RIPEMD-160 - are recomputed in the tests with Node.js's built-in `node:crypto` and compared. The browser side has no hashing function of its own.
+
+`test/crypt-salt.test.js` contains ten fixed vectors generated with OpenSSL 1.1.1f from the public test string `HashDetector-Test-2026`. They cover minimum and maximum supported salt lengths with `_`, plus the SHA formats' `rounds` setting. Running the tests does not require OpenSSL.
 
 ## 🧪 Tests
 
